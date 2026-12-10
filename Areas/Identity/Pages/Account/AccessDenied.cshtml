@@ -1,0 +1,17 @@
+@page
+@{
+    ViewData["Title"] = "Erişim reddedildi";
+    ViewData["Lead"] = "Bu sayfayı görüntülemek için gerekli role sahip değilsiniz.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="empty-state">
+            <p class="empty-title">Yetkisiz işlem</p>
+            <p>Hesabınız bu bölüm için yetkili değil. Ana sayfaya dönebilirsiniz.</p>
+            <a class="btn btn-clay" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+        </div>
+    </div>
+</section>

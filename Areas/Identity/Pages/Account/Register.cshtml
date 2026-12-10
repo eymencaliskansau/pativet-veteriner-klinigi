@@ -1,0 +1,61 @@
+@page
+@model VetKlinik.Areas.Identity.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+    ViewData["Lead"] = "Hayvan sahibi hesabı oluşturun, evcil hayvanlarınızı ve randevularınızı yönetin.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-card">
+                    <h2 class="h4 mb-3">Yeni üye hesabı</h2>
+                    <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Ad" class="form-label"></label>
+                            <input asp-for="Input.Ad" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Input.Ad" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Soyad" class="form-label"></label>
+                            <input asp-for="Input.Soyad" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Input.Soyad" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                        <span asp-validation-for="Input.Email" class="field-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Password" class="field-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button id="registerSubmit" type="submit" class="btn btn-clay">Kayıt ol</button>
+                        <a class="btn btn-line" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Zaten hesabım var</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

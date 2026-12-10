@@ -1,0 +1,130 @@
+﻿@using VetKlinik.Models
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="PatiVet veteriner kliniği randevu ve hasta takip sistemi." />
+    <title>@ViewData["Title"] - PatiVet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,640&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        string Active(params string[] controllers)
+        {
+            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+            var match = controllers.Any(c => string.Equals(currentController, c, StringComparison.OrdinalIgnoreCase));
+            return match ? "nav-link active" : "nav-link";
+        }
+    }
+    <header class="site-header">
+        <div class="topbar">
+            <div class="container topbar-inner">
+                <span>Sakarya · Veteriner randevu ve hasta takibi</span>
+                <span class="topbar-hours">Hafta içi 09:00–18:00 · Cumartesi 09:00–14:00</span>
+            </div>
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" width="22" height="22">
+                            <circle cx="14" cy="18" r="6" />
+                            <circle cx="32" cy="11" r="6.5" />
+                            <circle cx="50" cy="18" r="6" />
+                            <ellipse cx="32" cy="42" rx="16" ry="13" />
+                        </svg>
+                    </span>
+                    PatiVet
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="site-nav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@Active("Klinik")" asp-controller="Klinik" asp-action="Index">Klinik</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="@Active("Hizmetler")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                        </li>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="@Active("Hayvanlar")" asp-controller="Hayvanlar" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="@Active("Randevular")" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="@Active("HekimPanel")" asp-controller="HekimPanel" asp-action="Index">Hekim paneli</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="@Active("Yonetim", "HizmetYonetimi", "HekimYonetimi")" asp-controller="Yonetim" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        @{
+            var flashOk = TempData["Mesaj"] as string;
+            var flashHata = TempData["Hata"] as string;
+        }
+        @if (flashOk is not null || flashHata is not null)
+        {
+            <div class="container flash-wrap">
+                @if (flashOk is not null)
+                {
+                    <div class="flash flash-ok" role="status">@flashOk</div>
+                }
+                @if (flashHata is not null)
+                {
+                    <div class="flash flash-err" role="alert">@flashHata</div>
+                }
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row gy-3 align-items-start">
+                <div class="col-md-7">
+                    <div class="footer-brand">PatiVet</div>
+                    <p>Veteriner kliniği randevu ve hasta takip sistemi. Hizmet, hekim, evcil hayvan ve aşı kayıtları tek yerde durur.</p>
+                </div>
+                <div class="col-md-5 footer-links">
+                    <a asp-controller="Klinik" asp-action="Index">Klinik</a>
+                    <a asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+                    <a asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                </div>
+            </div>
+            <p class="footer-note">Web Programlama ders projesi · Sakarya Üniversitesi</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

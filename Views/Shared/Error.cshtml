@@ -1,0 +1,17 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<section class="page-section">
+    <div class="container">
+        <div class="empty-state">
+            <p class="empty-title">Bir şey ters gitti</p>
+            <p>İstek tamamlanamadı. Sayfayı yenileyip yeniden deneyin.</p>
+            @if (Model.ShowRequestId)
+            {
+                <p class="meta mb-0">İstek no: <code>@Model.RequestId</code></p>
+            }
+        </div>
+    </div>
+</section>
