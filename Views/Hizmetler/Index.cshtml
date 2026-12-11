@@ -1,0 +1,38 @@
+@model IReadOnlyList<Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+    ViewData["Lead"] = "Süre ve ücret randevu çakışması ile birlikte saklanır. Hekim yalnızca verdiği hizmete randevu alır.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row g-4">
+            @foreach (var hizmet in Model)
+            {
+                <div class="col-md-6">
+                    <article class="soft-card service-card h-100">
+                        <p class="eyebrow mb-2">@hizmet.Klinik?.Ad</p>
+                        <h2 class="h3">@hizmet.Ad</h2>
+                        <p>@hizmet.Aciklama</p>
+                        <div class="d-flex justify-content-between align-items-end mt-auto pt-2">
+                            <div>
+                                <div class="price">@hizmet.Ucret.ToString("C")</div>
+                                <div class="meta">@hizmet.SureDakika dakika</div>
+                            </div>
+                            @if (User.IsInRole(Roller.Uye))
+                            {
+                                <a class="btn btn-clay btn-sm" asp-controller="Randevular" asp-action="Olustur" asp-route-hizmetId="@hizmet.Id">Randevu al</a>
+                            }
+                            else if (User.Identity?.IsAuthenticated != true)
+                            {
+                                <a class="btn btn-line btn-sm" asp-area="Identity" asp-page="/Account/Login">Randevu için giriş</a>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </div>
+</section>

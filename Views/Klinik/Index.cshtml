@@ -1,0 +1,83 @@
+@model Klinik?
+@{
+    ViewData["Title"] = "Klinik";
+    ViewData["Lead"] = Model?.Ad ?? "Klinik kaydı bulunamadı.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        @if (Model is null)
+        {
+            <div class="empty-state">
+                <p class="empty-title">Klinik yok</p>
+                <p>Veritabanında aktif klinik kaydı bulunamadı.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                <div class="col-lg-5 d-flex flex-column gap-4">
+                    <article class="soft-card">
+                        <p class="eyebrow">Adres</p>
+                        <h2 class="h3">@Model.Ad</h2>
+                        <p>@Model.Aciklama</p>
+                        <p class="mb-1"><strong>@Model.Adres</strong></p>
+                        <p class="meta mb-0">@Model.Telefon</p>
+                    </article>
+                    <article class="soft-card">
+                        <h3 class="h5">Çalışma saatleri</h3>
+                        <table class="table hours-table mb-0">
+                            <tbody>
+                            @foreach (var saat in Model.CalismaSaatleri)
+                            {
+                                <tr>
+                                    <td>@TarihMetin.GunAdi(saat.Gun)</td>
+                                    <td class="text-end">
+                                        @if (saat.Kapali)
+                                        {
+                                            @:Kapalı
+                                        }
+                                        else
+                                        {
+                                            @saat.Acilis.ToString("HH:mm")@:–@saat.Kapanis.ToString("HH:mm")
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </article>
+                </div>
+                <div class="col-lg-7">
+                    <div class="row g-4">
+                        @foreach (var hekim in Model.Hekimler.Where(h => h.Aktif))
+                        {
+                            <div class="col-md-6">
+                                <article class="soft-card h-100">
+                                    <p class="eyebrow">@hekim.Unvan</p>
+                                    <h3 class="h4">@hekim.Kullanici?.AdSoyad</h3>
+                                    <div class="mb-3">
+                                        @foreach (var alan in hekim.Uzmanliklar)
+                                        {
+                                            <span class="chip">@alan.Ad</span>
+                                        }
+                                    </div>
+                                    <p class="meta mb-2">Müsaitlik</p>
+                                    @foreach (var slot in hekim.Musaitlikler)
+                                    {
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span>@TarihMetin.GunAdi(slot.Gun)</span>
+                                            <strong>@slot.Baslangic.ToString("HH:mm")–@slot.Bitis.ToString("HH:mm")</strong>
+                                        </div>
+                                    }
+                                </article>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
