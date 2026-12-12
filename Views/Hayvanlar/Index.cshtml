@@ -1,0 +1,104 @@
+@model IReadOnlyList<EvcilHayvan>
+@{
+    ViewData["Title"] = "Hayvanlarım";
+    ViewData["Lead"] = "Bu listedeki kayıtlar yalnızca giriş yapan üyeye aittir.";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        @{
+            var uyariSayisi = Model.SelectMany(h => h.AsiKayitlari)
+                .Count(a => a.SonrakiDozTarihi is not null && a.SonrakiDozTarihi <= bugun.AddDays(30));
+        }
+        @if (uyariSayisi > 0)
+        {
+            <div class="flash flash-warn mb-4" role="status">
+                Yaklaşan veya gecikmiş <strong>@uyariSayisi</strong> aşı hatırlatması bulunuyor. Kartlardan tarihleri kontrol edebilirsiniz.
+            </div>
+        }
+        <div class="section-head">
+            <p class="mb-0">Her kayıt yalnızca sizin hesabınızda durur.</p>
+            <a class="btn btn-clay" asp-action="Olustur">Hayvan ekle</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <p class="empty-title">Henüz hayvan kaydı yok</p>
+                <p>İlk evcil hayvanınızı ekleyin. Aşı geçmişini kartın içinden girebilirsiniz.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var hayvan in Model)
+                {
+                    <div class="col-lg-6">
+                        <article class="soft-card h-100">
+                            <div class="d-flex gap-3 align-items-center mb-3">
+                                @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                                {
+                                    <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="animal-photo" />
+                                }
+                                else
+                                {
+                                    <span class="animal-mark">@(hayvan.Ad.Length > 0 ? hayvan.Ad[..1] : "?")</span>
+                                }
+                                <div>
+                                    <h2 class="h3 mb-0">@hayvan.Ad</h2>
+                                    <div class="meta">@hayvan.Tur · @hayvan.Irk</div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-4 mb-2">
+                                <div>
+                                    <div class="meta">Yaş</div>
+                                    <strong>@hayvan.YasHesapla()</strong>
+                                </div>
+                                <div>
+                                    <div class="meta">Kilo</div>
+                                    <strong>@hayvan.Kilo.ToString("0.##") kg</strong>
+                                </div>
+                                <div>
+                                    <div class="meta">Doğum</div>
+                                    <strong>@hayvan.DogumTarihi.ToString("d MMM yyyy")</strong>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <a class="btn btn-line btn-sm" asp-action="Detay" asp-route-id="@hayvan.Id">Kartı aç</a>
+                                <a class="btn btn-clay btn-sm" asp-controller="Randevular" asp-action="Olustur" asp-route-evcilHayvanId="@hayvan.Id">Randevu al</a>
+                            </div>
+                            <h3 class="h6 mt-3 mb-0">Aşı kayıtları</h3>
+                            @foreach (var asi in hayvan.AsiKayitlari)
+                            {
+                                var gecikti = asi.SonrakiDozTarihi is not null && asi.SonrakiDozTarihi < bugun;
+                                var yakin = asi.SonrakiDozTarihi is not null && !gecikti && asi.SonrakiDozTarihi <= bugun.AddDays(30);
+                                <div class="asi-row">
+                                    <div>
+                                        <strong>@asi.AsiAdi</strong>
+                                        <div class="meta">Uygulama @asi.UygulamaTarihi.ToString("d MMMM yyyy")</div>
+                                    </div>
+                                    <div class="text-end">
+                                        @if (asi.SonrakiDozTarihi is not null)
+                                        {
+                                            <div>Sonraki @asi.SonrakiDozTarihi.Value.ToString("d MMM yyyy")</div>
+                                        }
+                                        @if (gecikti)
+                                        {
+                                            <span class="asi-flag late">Dozu gecikti</span>
+                                        }
+                                        else if (yakin)
+                                        {
+                                            <span class="asi-flag soon">Yaklaşıyor</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

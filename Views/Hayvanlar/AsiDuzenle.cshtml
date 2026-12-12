@@ -1,0 +1,54 @@
+@model AsiForm
+@{
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <form asp-action="AsiDuzenle" asp-route-id="@Model.Id" method="post" class="form-card">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="EvcilHayvanId" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AsiAdi" class="form-label"></label>
+                        <input asp-for="AsiAdi" class="form-control" />
+                        <span asp-validation-for="AsiAdi" class="field-error"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UygulamaTarihi" class="form-label"></label>
+                            <input asp-for="UygulamaTarihi" class="form-control" max="@bugun.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="UygulamaTarihi" class="field-error"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                            <input asp-for="SonrakiDozTarihi" class="form-control" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Not" class="form-label"></label>
+                        <textarea asp-for="Not" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Not" class="field-error"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-clay">Güncelle</button>
+                        <a class="btn btn-line" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

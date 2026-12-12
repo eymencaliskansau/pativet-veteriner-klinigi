@@ -1,0 +1,20 @@
+@model EvcilHayvanForm
+@{
+    ViewData["Title"] ??= "Hayvan ekle";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <partial name="_HayvanFormu" model="Model" />
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

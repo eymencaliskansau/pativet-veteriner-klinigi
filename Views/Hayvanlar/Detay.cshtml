@@ -1,0 +1,175 @@
+@model HayvanDetayViewModel
+@{
+    var hayvan = Model.Hayvan;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a class="btn btn-line" asp-action="Duzenle" asp-route-id="@hayvan.Id">Düzenle</a>
+            <form asp-action="Sil" asp-route-id="@hayvan.Id" method="post" onsubmit="return confirm('Bu hayvan kaydı silinsin mi?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-line btn-danger-line">Sil</button>
+            </form>
+            <a class="btn btn-line" asp-action="Index">Listeye dön</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <article class="soft-card">
+                    <div class="d-flex gap-3 align-items-center mb-3">
+                        @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                        {
+                            <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" class="animal-photo animal-photo-lg" />
+                        }
+                        else
+                        {
+                            <span class="animal-mark">@(hayvan.Ad.Length > 0 ? hayvan.Ad[..1] : "?")</span>
+                        }
+                        <div>
+                            <h2 class="h3 mb-0">@hayvan.Ad</h2>
+                            <div class="meta">@hayvan.Tur · @hayvan.Irk</div>
+                        </div>
+                    </div>
+                    <div class="hours-line">
+                        <span>Yaş</span>
+                        <strong>@hayvan.YasHesapla()</strong>
+                    </div>
+                    <div class="hours-line">
+                        <span>Kilo</span>
+                        <strong>@hayvan.Kilo.ToString("0.##") kg</strong>
+                    </div>
+                    <div class="hours-line">
+                        <span>Doğum</span>
+                        <strong>@hayvan.DogumTarihi.ToString("d MMMM yyyy")</strong>
+                    </div>
+                </article>
+            </div>
+
+            <div class="col-lg-7">
+                <article class="soft-card">
+                    <h2 class="h4 mb-3">Aşı kaydı ekle</h2>
+                    <form asp-action="AsiEkle" method="post">
+                        <input type="hidden" asp-for="Asi.EvcilHayvanId" />
+                        <div asp-validation-summary="All" class="validation-summary"></div>
+                        <div class="mb-3">
+                            <label asp-for="Asi.AsiAdi" class="form-label"></label>
+                            <input asp-for="Asi.AsiAdi" class="form-control" />
+                            <span asp-validation-for="Asi.AsiAdi" class="field-error"></span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Asi.UygulamaTarihi" class="form-label"></label>
+                                <input asp-for="Asi.UygulamaTarihi" class="form-control" max="@bugun.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="Asi.UygulamaTarihi" class="field-error"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Asi.SonrakiDozTarihi" class="form-label"></label>
+                                <input asp-for="Asi.SonrakiDozTarihi" class="form-control" />
+                                <span asp-validation-for="Asi.SonrakiDozTarihi" class="field-error"></span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Asi.Not" class="form-label"></label>
+                            <textarea asp-for="Asi.Not" class="form-control" rows="2"></textarea>
+                            <span asp-validation-for="Asi.Not" class="field-error"></span>
+                        </div>
+                        <button type="submit" class="btn btn-clay">Aşıyı kaydet</button>
+                    </form>
+                </article>
+            </div>
+        </div>
+
+        <h2 class="h3 mt-5 mb-3">Aşı geçmişi</h2>
+        @if (!hayvan.AsiKayitlari.Any())
+        {
+            <div class="empty-state">
+                <p class="empty-title">Aşı kaydı yok</p>
+                <p>İlk aşıyı yukarıdaki formdan ekleyebilirsiniz.</p>
+            </div>
+        }
+        else
+        {
+            <div class="soft-card">
+                @foreach (var asi in hayvan.AsiKayitlari)
+                {
+                    var gecikti = asi.SonrakiDozTarihi is not null && asi.SonrakiDozTarihi < bugun;
+                    var yakin = asi.SonrakiDozTarihi is not null && !gecikti && asi.SonrakiDozTarihi <= bugun.AddDays(30);
+                    <div class="asi-row">
+                        <div>
+                            <strong>@asi.AsiAdi</strong>
+                            <div class="meta">Uygulama @asi.UygulamaTarihi.ToString("d MMMM yyyy")</div>
+                            @if (!string.IsNullOrWhiteSpace(asi.Not))
+                            {
+                                <div class="meta">@asi.Not</div>
+                            }
+                        </div>
+                        <div class="text-end">
+                            @if (asi.SonrakiDozTarihi is not null)
+                            {
+                                <div>Sonraki @asi.SonrakiDozTarihi.Value.ToString("d MMM yyyy")</div>
+                            }
+                            @if (gecikti)
+                            {
+                                <span class="asi-flag late">Dozu gecikti</span>
+                            }
+                            else if (yakin)
+                            {
+                                <span class="asi-flag soon">Yaklaşıyor</span>
+                            }
+                            <div class="d-flex gap-2 justify-content-end mt-2">
+                                <a class="btn btn-line btn-sm" asp-action="AsiDuzenle" asp-route-id="@asi.Id" asp-route-hayvanId="@hayvan.Id">Düzenle</a>
+                                <form asp-action="AsiSil" method="post" onsubmit="return confirm('Bu aşı kaydı silinsin mi?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@asi.Id" />
+                                    <input type="hidden" name="hayvanId" value="@hayvan.Id" />
+                                    <button type="submit" class="btn btn-line btn-danger-line btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @{
+            var muayeneler = hayvan.Randevular.Where(r => r.Durum == RandevuDurumu.Tamamlandi || !string.IsNullOrWhiteSpace(r.MuayeneNotu)).ToList();
+        }
+        <h2 class="h3 mt-5 mb-3">Muayene geçmişi</h2>
+        @if (muayeneler.Count == 0)
+        {
+            <div class="empty-state">
+                <p class="empty-title">Muayene notu yok</p>
+                <p>Tamamlanan randevular için hekim muayene notları burada listelenir.</p>
+            </div>
+        }
+        else
+        {
+            <div class="soft-card">
+                @foreach (var randevu in muayeneler)
+                {
+                    <div class="asi-row">
+                        <div>
+                            <strong>@randevu.Hizmet?.Ad</strong>
+                            <div class="meta">@randevu.Baslangic.ToString("d MMMM yyyy HH:mm") · @randevu.VeterinerHekim?.GorunenAd</div>
+                            @if (!string.IsNullOrWhiteSpace(randevu.MuayeneNotu))
+                            {
+                                <p class="mb-0 mt-1">@randevu.MuayeneNotu</p>
+                            }
+                        </div>
+                        <div class="text-end">
+                            <partial name="_DurumRozeti" model="randevu.Durum" />
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

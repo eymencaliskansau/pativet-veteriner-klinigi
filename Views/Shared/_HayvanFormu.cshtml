@@ -1,0 +1,63 @@
+@model EvcilHayvanForm
+
+<form method="post" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" asp-for="MevcutFotografYolu" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Ad" class="field-error"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Tur" class="form-label"></label>
+            <input asp-for="Tur" class="form-control" list="tur-listesi" autocomplete="off" />
+            <datalist id="tur-listesi">
+                <option value="Kedi"></option>
+                <option value="Köpek"></option>
+                <option value="Kuş"></option>
+                <option value="Tavşan"></option>
+                <option value="Kemirgen"></option>
+            </datalist>
+            <span asp-validation-for="Tur" class="field-error"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Irk" class="form-label"></label>
+            <input asp-for="Irk" class="form-control" autocomplete="off" />
+            <span asp-validation-for="Irk" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="DogumTarihi" class="form-label"></label>
+            <input asp-for="DogumTarihi" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" min="1990-01-01" />
+            <span asp-validation-for="DogumTarihi" class="field-error"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Kilo" class="form-label"></label>
+            <input asp-for="Kilo" class="form-control" inputmode="decimal" placeholder="Örn: 4,2" />
+            <span asp-validation-for="Kilo" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Fotograf" class="form-label"></label>
+        @if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+        {
+            <div class="mb-2">
+                <img src="@Model.MevcutFotografYolu" alt="@Model.Ad" class="animal-photo" />
+            </div>
+        }
+        <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        <div class="form-text">JPG, PNG veya WEBP · en fazla 2 MB.</div>
+        <span asp-validation-for="Fotograf" class="field-error"></span>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-clay">Kaydet</button>
+        <a class="btn btn-line" asp-action="Index">Vazgeç</a>
+    </div>
+</form>
