@@ -1,0 +1,120 @@
+@model RandevuTabloViewModel
+@{
+    var kararVar = !string.IsNullOrWhiteSpace(Model.KararController);
+}
+
+@if (Model.Kayitlar.Count == 0)
+{
+    <div class="empty-state">
+        <p class="empty-title">@Model.BosBaslik</p>
+        <p>@Model.BosMesaj</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive soft-card p-0 overflow-hidden">
+        <table class="table randevu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hayvan</th>
+                    @if (Model.SahipGoster)
+                    {
+                        <th>Sahip</th>
+                    }
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    @if (Model.IptalGoster || kararVar)
+                    {
+                        <th class="text-end">İşlem</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var randevu in Model.Kayitlar)
+            {
+                <tr>
+                    <td>
+                        <div class="fw-semibold">@randevu.Baslangic.ToString("d MMMM yyyy")</div>
+                        <div class="text-muted small">@randevu.Baslangic.ToString("HH:mm")–@randevu.Bitis.ToString("HH:mm")</div>
+                    </td>
+                    <td>
+                        @if (Model.HastaKartLink && randevu.EvcilHayvan is not null)
+                        {
+                            <a class="fw-semibold text-decoration-none" asp-controller="HekimPanel" asp-action="Hasta" asp-route-id="@randevu.EvcilHayvanId">
+                                @randevu.EvcilHayvan.Ad
+                            </a>
+                            <div class="text-muted small">Hasta kartı →</div>
+                        }
+                        else
+                        {
+                            @randevu.EvcilHayvan?.Ad
+                        }
+                    </td>
+                    @if (Model.SahipGoster)
+                    {
+                        <td>@(string.IsNullOrWhiteSpace(randevu.EvcilHayvan?.Sahip?.AdSoyad) ? randevu.EvcilHayvan?.Sahip?.Email : randevu.EvcilHayvan?.Sahip?.AdSoyad)</td>
+                    }
+                    <td>
+                        @randevu.Hizmet?.Ad
+                        <div class="text-muted small">@randevu.Hizmet?.SureDakika dk</div>
+                    </td>
+                    <td>@randevu.VeterinerHekim?.GorunenAd</td>
+                    <td>@randevu.Ucret.ToString("C")</td>
+                    <td>
+                        <partial name="_DurumRozeti" model="randevu.Durum" />
+                        @if (!string.IsNullOrWhiteSpace(randevu.RedGerekcesi))
+                        {
+                            <div class="text-muted small mt-1">Gerekçe: @randevu.RedGerekcesi</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(randevu.MuayeneNotu))
+                        {
+                            <div class="text-muted small mt-1">Muayene notu: @randevu.MuayeneNotu</div>
+                        }
+                    </td>
+                    @if (Model.IptalGoster || kararVar)
+                    {
+                        <td class="text-end">
+                            @if (Model.IptalGoster && randevu.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-controller="Randevular" asp-action="Iptal" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@randevu.Id" />
+                                    <button class="btn btn-danger-line btn-sm" type="submit">İptal et</button>
+                                </form>
+                            }
+                            @if (kararVar && randevu.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <div class="karar-box d-flex flex-column gap-2 align-items-end">
+                                    <form asp-controller="@Model.KararController" asp-action="Onayla" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@randevu.Id" />
+                                        <button class="btn btn-clay btn-sm" type="submit">Onayla</button>
+                                    </form>
+                                    <form asp-controller="@Model.KararController" asp-action="Reddet" method="post" class="d-flex gap-1 align-items-center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@randevu.Id" />
+                                        <input type="text" name="metin" class="form-control form-control-sm" style="min-width: 150px;" placeholder="Red gerekçesi" maxlength="500" required />
+                                        <button class="btn btn-danger-line btn-sm" type="submit">Reddet</button>
+                                    </form>
+                                </div>
+                            }
+                            else if (kararVar && randevu.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-controller="@Model.KararController" asp-action="Tamamla" method="post" class="karar-box d-flex flex-column gap-1 align-items-end">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@randevu.Id" />
+                                    <textarea name="metin" class="form-control form-control-sm" rows="2" style="min-width: 210px;" placeholder="Muayene notu" maxlength="2000" required></textarea>
+                                    <button class="btn btn-line btn-sm" type="submit">Notu kaydet ve tamamla</button>
+                                </form>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

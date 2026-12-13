@@ -1,0 +1,17 @@
+@model RandevuTabloViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+    ViewData["Lead"] = "Başka bir üyenin randevusu bu hesapta görünmez.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="section-head">
+            <p class="mb-0">Kayıtlar bekliyor durumunda oluşur. Onay hekim veya yöneticiye aittir.</p>
+            <a class="btn btn-clay" asp-action="Olustur">Randevu al</a>
+        </div>
+        <partial name="_RandevuTablosu" model="Model" />
+    </div>
+</section>
