@@ -1,0 +1,65 @@
+@model IReadOnlyList<HekimListeSatiri>
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="section-head">
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-clay" asp-action="Olustur">Hekim ekle</a>
+                <a class="btn btn-line" asp-controller="Yonetim" asp-action="Index">Yönetim özetine dön</a>
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="empty-state">
+                <p class="empty-title">Henüz hekim kaydı yok</p>
+                <p>İlk veteriner hekimi ekleyerek uzmanlık ve çalışma saatlerini tanımlayabilirsiniz.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive soft-card p-0 overflow-hidden">
+                <table class="table randevu-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Hekim</th>
+                            <th>Uzmanlıklar</th>
+                            <th>Verdiği hizmetler</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var hekim in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@hekim.Ad</strong>
+                                <div class="text-muted small">@hekim.Email</div>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(hekim.Uzmanlik) ? "—" : hekim.Uzmanlik)</td>
+                            <td>@(string.IsNullOrWhiteSpace(hekim.Hizmetler) ? "—" : hekim.Hizmetler)</td>
+                            <td>
+                                <span class="badge-durum @(hekim.Aktif ? "badge-onaylandi" : "badge-iptal")">
+                                    @(hekim.Aktif ? "Aktif" : "Pasif")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a class="btn btn-line btn-sm" asp-action="Duzenle" asp-route-id="@hekim.Id">Düzenle</a>
+                                    <form asp-action="Sil" asp-route-id="@hekim.Id" method="post" onsubmit="return confirm('Bu hekim kaydı silinsin mi?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger-line btn-sm">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

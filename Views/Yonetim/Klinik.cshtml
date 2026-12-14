@@ -1,0 +1,84 @@
+@model KlinikDuzenleForm
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="mb-3">
+            <a class="btn btn-line btn-sm" asp-action="Index">Yönetim özetine dön</a>
+        </div>
+
+        <form asp-action="Klinik" method="post" class="form-card">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="validation-summary"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="field-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Adres" class="form-label"></label>
+                <input asp-for="Adres" class="form-control" />
+                <span asp-validation-for="Adres" class="field-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Aciklama" class="field-error"></span>
+            </div>
+
+            <h2 class="h5 mb-3">Haftalık çalışma saatleri</h2>
+            <div class="table-responsive mb-3">
+                <table class="table align-middle hours-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Gün</th>
+                            <th>Açık</th>
+                            <th>Açılış</th>
+                            <th>Kapanış</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Gunler.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                <input type="hidden" asp-for="Gunler[i].Gun" />
+                                <strong>@Model.Gunler[i].GunAdi</strong>
+                            </td>
+                            <td>
+                                <input asp-for="Gunler[i].Calisiyor" class="form-check-input" />
+                            </td>
+                            <td>
+                                <input asp-for="Gunler[i].Baslangic" type="time" class="form-control form-control-sm" value="@Model.Gunler[i].Baslangic.ToString("HH:mm")" />
+                            </td>
+                            <td>
+                                <input asp-for="Gunler[i].Bitis" type="time" class="form-control form-control-sm" value="@Model.Gunler[i].Bitis.ToString("HH:mm")" />
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-clay">Kaydet</button>
+                <a class="btn btn-line" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

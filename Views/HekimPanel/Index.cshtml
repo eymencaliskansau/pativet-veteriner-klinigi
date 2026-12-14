@@ -1,0 +1,55 @@
+@model HekimPanelViewModel
+@{
+    var hekim = Model.Hekim;
+    ViewData["Title"] = "Hekim paneli";
+    ViewData["Lead"] = hekim is null
+        ? "Bu hesaba bağlı hekim kaydı yok."
+        : $"{hekim.GorunenAd} · size atanmış randevular ve hasta kartları";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        @if (hekim is not null)
+        {
+            <div class="mb-3">
+                @foreach (var alan in hekim.Uzmanliklar)
+                {
+                    <span class="chip">@alan.Ad</span>
+                }
+            </div>
+
+            <div class="row g-3 summary-grid mb-4">
+                <div class="col-4">
+                    <article class="soft-card">
+                        <span class="meta">Onay bekleyen</span>
+                        <strong>@Model.BekleyenSayisi</strong>
+                    </article>
+                </div>
+                <div class="col-4">
+                    <article class="soft-card">
+                        <span class="meta">Onaylı (muayene bekliyor)</span>
+                        <strong>@Model.OnayliSayisi</strong>
+                    </article>
+                </div>
+                <div class="col-4">
+                    <article class="soft-card">
+                        <span class="meta">Tamamlanan</span>
+                        <strong>@Model.TamamlananSayisi</strong>
+                    </article>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-sm @(Model.SeciliDurum is null ? "btn-clay" : "btn-line")" asp-action="Index">Tümü</a>
+                @foreach (var durum in Enum.GetValues<RandevuDurumu>())
+                {
+                    <a class="btn btn-sm @(Model.SeciliDurum == durum ? "btn-clay" : "btn-line")" asp-action="Index" asp-route-durum="@durum">@durum.Etiket()</a>
+                }
+            </div>
+        }
+
+        <partial name="_RandevuTablosu" model="Model.Randevular" />
+    </div>
+</section>

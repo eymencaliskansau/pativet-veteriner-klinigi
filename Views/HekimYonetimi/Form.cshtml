@@ -1,0 +1,21 @@
+@model HekimFormSayfa
+@{
+    ViewData["Hizmetler"] = Model.Hizmetler;
+    ViewData["Uzmanliklar"] = Model.Uzmanliklar;
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <partial name="_HekimForm" model="Model.Form" />
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

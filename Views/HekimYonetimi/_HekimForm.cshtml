@@ -1,0 +1,133 @@
+@model HekimForm
+@{
+    var hizmetler = ViewData["Hizmetler"] as IReadOnlyList<HizmetSecenegi> ?? [];
+    var uzmanliklar = ViewData["Uzmanliklar"] as IReadOnlyList<HayvanSecenegi> ?? [];
+    var duzenle = Model.Id is not null;
+}
+
+<form asp-action="@(duzenle ? "Duzenle" : "Olustur")" asp-route-id="@Model.Id" method="post" class="form-card">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="All" class="validation-summary"></div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="field-error"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Soyad" class="form-label"></label>
+            <input asp-for="Soyad" class="form-control" />
+            <span asp-validation-for="Soyad" class="field-error"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="Unvan" class="form-label"></label>
+            <input asp-for="Unvan" class="form-control" />
+            <span asp-validation-for="Unvan" class="field-error"></span>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            @if (duzenle)
+            {
+                <input asp-for="Email" class="form-control" readonly />
+            }
+            else
+            {
+                <input asp-for="Email" class="form-control" />
+            }
+            <span asp-validation-for="Email" class="field-error"></span>
+        </div>
+    </div>
+
+    @if (!duzenle)
+    {
+        <div class="mb-3">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="field-error"></span>
+        </div>
+    }
+
+    <div class="row mt-2">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Verdiği hizmetler</label>
+            <div class="soft-card p-3">
+                @foreach (var hizmet in hizmetler)
+                {
+                    var secili = Model.HizmetIdleri.Contains(hizmet.Id);
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@hizmet.Id" id="hizmet_@hizmet.Id" checked="@secili" />
+                        <label class="form-check-label" for="hizmet_@hizmet.Id">@hizmet.Etiket</label>
+                    </div>
+                }
+            </div>
+            <span asp-validation-for="HizmetIdleri" class="field-error"></span>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Uzmanlık alanları</label>
+            <div class="soft-card p-3">
+                @foreach (var alan in uzmanliklar)
+                {
+                    var secili = Model.UzmanlikIdleri.Contains(alan.Id);
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@alan.Id" id="uzmanlik_@alan.Id" checked="@secili" />
+                        <label class="form-check-label" for="uzmanlik_@alan.Id">@alan.Etiket</label>
+                    </div>
+                }
+                <div class="mt-2">
+                    <label asp-for="YeniUzmanlik" class="form-label small mb-1"></label>
+                    <input asp-for="YeniUzmanlik" class="form-control form-control-sm" placeholder="İsteğe bağlı yeni uzmanlık ekleyin" />
+                </div>
+            </div>
+            <span asp-validation-for="UzmanlikIdleri" class="field-error"></span>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-2 mb-3">Haftalık müsaitlik saatleri</h2>
+    <div class="table-responsive mb-3">
+        <table class="table align-middle hours-table mb-0">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Çalışıyor</th>
+                    <th>Başlangıç</th>
+                    <th>Bitiş</th>
+                </tr>
+            </thead>
+            <tbody>
+            @for (var i = 0; i < Model.Gunler.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="hidden" asp-for="Gunler[i].Gun" />
+                        <strong>@Model.Gunler[i].GunAdi</strong>
+                    </td>
+                    <td>
+                        <input asp-for="Gunler[i].Calisiyor" class="form-check-input" />
+                    </td>
+                    <td>
+                        <input asp-for="Gunler[i].Baslangic" type="time" class="form-control form-control-sm" value="@Model.Gunler[i].Baslangic.ToString("HH:mm")" />
+                    </td>
+                    <td>
+                        <input asp-for="Gunler[i].Bitis" type="time" class="form-control form-control-sm" value="@Model.Gunler[i].Bitis.ToString("HH:mm")" />
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Aktif" class="form-check-input" />
+        <label asp-for="Aktif" class="form-check-label"></label>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-clay">Kaydet</button>
+        <a class="btn btn-line" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

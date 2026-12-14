@@ -1,0 +1,22 @@
+@model RandevuTabloViewModel
+@{
+    var seciliDurum = ViewData["SeciliDurum"] as RandevuDurumu?;
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <a class="btn btn-line btn-sm" asp-action="Index">Yönetim özetine dön</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm @(seciliDurum is null ? "btn-clay" : "btn-line")" asp-action="Randevular">Tümü</a>
+                @foreach (var durum in Enum.GetValues<RandevuDurumu>())
+                {
+                    <a class="btn btn-sm @(seciliDurum == durum ? "btn-clay" : "btn-line")" asp-action="Randevular" asp-route-durum="@durum">@durum.Etiket()</a>
+                }
+            </div>
+        </div>
+        <partial name="_RandevuTablosu" model="Model" />
+    </div>
+</section>

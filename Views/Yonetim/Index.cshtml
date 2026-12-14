@@ -1,0 +1,164 @@
+@model YonetimOzetViewModel
+@{
+    ViewData["Title"] = "Yönetim";
+    ViewData["Lead"] = "Klinik, hizmet, hekim ve randevu yönetimi.";
+}
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <a class="admin-tile" asp-controller="Yonetim" asp-action="Randevular">
+                    <strong>Tüm Randevular</strong>
+                    <span>Onay, red ve muayene notu işlemleri</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="admin-tile" asp-controller="HizmetYonetimi" asp-action="Index">
+                    <strong>Hizmet Yönetimi</strong>
+                    <span>Muayene, aşı, süre ve ücret tanımları</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="admin-tile" asp-controller="HekimYonetimi" asp-action="Index">
+                    <strong>Hekim Yönetimi</strong>
+                    <span>Uzmanlık, hizmet ve haftalık müsaitlik</span>
+                </a>
+            </div>
+            <div class="col-6 col-lg-3">
+                <a class="admin-tile" asp-controller="Yonetim" asp-action="Klinik">
+                    <strong>Klinik ve Saatler</strong>
+                    <span>Adres, telefon ve çalışma saatleri</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-3 summary-grid mb-4">
+            <div class="col-6 col-lg-3">
+                <article class="soft-card">
+                    <span class="meta">Hizmet</span>
+                    <strong>@Model.HizmetSayisi</strong>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="soft-card">
+                    <span class="meta">Hekim</span>
+                    <strong>@Model.HekimSayisi</strong>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="soft-card">
+                    <span class="meta">Evcil hayvan</span>
+                    <strong>@Model.HayvanSayisi</strong>
+                </article>
+            </div>
+            <div class="col-6 col-lg-3">
+                <article class="soft-card">
+                    <span class="meta">Bekleyen randevu</span>
+                    <strong>@Model.BekleyenRandevu</strong>
+                </article>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-12">
+                <article class="soft-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h4 mb-0">Hizmet türüne göre ciro raporu</h2>
+                            <span class="meta">Veri REST API (<code>/api/rapor/hizmetler</code>) üzerinden LINQ gruplama ile çekilir.</span>
+                        </div>
+                        <button type="button" id="rapor-yenile" class="btn btn-line btn-sm">Yenile</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table randevu-table mb-0" id="rapor-tablo">
+                            <thead>
+                                <tr>
+                                    <th>Hizmet</th>
+                                    <th class="text-end">Randevu sayısı</th>
+                                    <th class="text-end">Toplam ciro</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="3" class="text-muted">Yükleniyor...</td></tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-semibold">
+                                    <td>Toplam</td>
+                                    <td class="text-end" id="rapor-toplam-sayi">—</td>
+                                    <td class="text-end" id="rapor-toplam-ciro">—</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <div class="section-head">
+            <h2 class="h4 mb-0">Son randevular</h2>
+            <a class="btn btn-line btn-sm" asp-action="Randevular">Karar ekranına git</a>
+        </div>
+        <partial name="_RandevuTablosu" model="Model.Randevular" />
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const govde = document.querySelector("#rapor-tablo tbody");
+            const toplamSayi = document.getElementById("rapor-toplam-sayi");
+            const toplamCiro = document.getElementById("rapor-toplam-ciro");
+            const para = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
+            async function raporYukle() {
+                try {
+                    const yanit = await fetch("/api/rapor/hizmetler", { credentials: "same-origin" });
+                    if (!yanit.ok) {
+                        govde.innerHTML = '<tr><td colspan="3" class="text-danger">Rapor alınamadı.</td></tr>';
+                        return;
+                    }
+                    const veriler = await yanit.json();
+                    if (!veriler.length) {
+                        govde.innerHTML = '<tr><td colspan="3" class="text-muted">Henüz aktif randevu raporu yok.</td></tr>';
+                        toplamSayi.textContent = "0";
+                        toplamCiro.textContent = para.format(0);
+                        return;
+                    }
+                    let adet = 0;
+                    let ciro = 0;
+                    govde.replaceChildren(...veriler.map(r => {
+                        adet += r.randevuSayisi;
+                        ciro += r.ciro;
+                        const tr = document.createElement("tr");
+
+                        const tdAd = document.createElement("td");
+                        const strong = document.createElement("strong");
+                        strong.textContent = r.hizmet;
+                        tdAd.appendChild(strong);
+
+                        const tdSayi = document.createElement("td");
+                        tdSayi.className = "text-end";
+                        tdSayi.textContent = String(r.randevuSayisi);
+
+                        const tdCiro = document.createElement("td");
+                        tdCiro.className = "text-end";
+                        tdCiro.textContent = para.format(r.ciro);
+
+                        tr.append(tdAd, tdSayi, tdCiro);
+                        return tr;
+                    }));
+                    toplamSayi.textContent = String(adet);
+                    toplamCiro.textContent = para.format(ciro);
+                } catch {
+                    govde.innerHTML = '<tr><td colspan="3" class="text-danger">Rapor bağlantısında hata oluştu.</td></tr>';
+                }
+            }
+
+            document.getElementById("rapor-yenile")?.addEventListener("click", raporYukle);
+            raporYukle();
+        })();
+    </script>
+}

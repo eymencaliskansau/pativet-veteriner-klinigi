@@ -1,0 +1,60 @@
+@model HizmetForm
+
+<partial name="_PageHero" />
+
+<section class="page-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <form asp-action="@(Model.Id is null ? "Olustur" : "Duzenle")" asp-route-id="@Model.Id" method="post" class="form-card">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Ad" class="form-label"></label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="field-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label"></label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Aciklama" class="field-error"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SureDakika" class="form-label"></label>
+                            <input asp-for="SureDakika" class="form-control" min="10" max="480" />
+                            <span asp-validation-for="SureDakika" class="field-error"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Ucret" class="form-label"></label>
+                            <input asp-for="Ucret" class="form-control" />
+                            <span asp-validation-for="Ucret" class="field-error"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Sira" class="form-label"></label>
+                            <input asp-for="Sira" class="form-control" />
+                            <span asp-validation-for="Sira" class="field-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="Aktif" class="form-check-input" />
+                        <label asp-for="Aktif" class="form-check-label"></label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-clay">Kaydet</button>
+                        <a class="btn btn-line" asp-action="Index">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
